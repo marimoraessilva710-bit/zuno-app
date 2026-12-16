@@ -1,0 +1,6 @@
+{
+  "appId": "com.zuno.app",
+  "appName": "ZUNO",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
