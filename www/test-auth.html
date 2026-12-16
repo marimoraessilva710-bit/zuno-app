@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZUNO - Teste de cadastro</title>
+<style>
+body {
+  background:#080e19;
+  color:#eef6ff;
+  font-family:Arial,sans-serif;
+  padding:25px;
+}
+input,button {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  padding:13px;
+  margin:12px 0;
+  border-radius:10px;
+}
+input { background:#142238;color:white;border:1px solid #34516b; }
+button { background:#20b9d8;border:0;font-weight:bold; }
+#status { overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<h1>ZUNO</h1>
+<h2>Teste de cadastro e login</h2>
+
+<input id="username" placeholder="Nome de usuário">
+<input id="email" type="email" placeholder="E-mail">
+<input id="password" type="password" placeholder="Senha">
+
+<button id="signup">Criar conta</button>
+<button id="login">Entrar</button>
+<button id="logout">Sair</button>
+
+<p id="status">Aguardando conexão...</p>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const status = document.getElementById('status');
+
+document.getElementById('signup').onclick = async () => {
+  const username = document.getElementById('username').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!username || !email || password.length < 8) {
+    status.textContent = 'Preencha os campos. A senha deve ter pelo menos 8 caracteres.';
+    return;
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        username,
+        display_name: username
+      }
+    }
+  });
+
+  status.textContent = error
+    ? error.message
+    : 'Cadastro enviado! Verifique seu e-mail se a confirmação estiver ativada.';
+};
+
+document.getElementById('login').onclick = async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  status.textContent = error
+    ? error.message
+    : 'Login realizado com sucesso!';
+};
+
+document.getElementById('logout').onclick = async () => {
+  const { error } = await supabase.auth.signOut();
+  status.textContent = error ? error.message : 'Você saiu da conta.';
+};
+</script>
+</body>
+</html>
