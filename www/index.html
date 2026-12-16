@@ -177,4 +177,54 @@ nav class="nav"><button data-page="notifications"><span class="ico">♧</span>No
  <button data-page="explore"><svg class="navicon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Explorar</button>
  <button onclick="openCreate()"><svg class="navicon" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Criar</button>
  <button data-page="messages"><svg class="navicon" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v10a2.5 2.5 0 0 1-2.5 2.5H9l-6 3z"/><path d="m4 5 8 7 8-7"/></svg>Mensagens</button>
- <button data-page="profile"><img class="nav-photo" src
+ <button data-page="profile"><img class="nav-photo" src= https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Perfil"><span>Perfil</span></button>
+</nav>
+</div>
+
+<div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Criar publicação</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const titles={home:['Seu espaço começa aqui.','Veja o que está acontecendo no seu mundo.'],explore:['Explore sem limites.','Descubra pessoas, ideias e assuntos.'],videos:['Vídeos','Conteúdos em movimento.'],create:['Criar publicação','Compartilhe do seu jeito.'],messages:['Suas conversas','Conecte-se com respeito e segurança.'],profile:['Seu perfil','Sua identidade, do seu jeito.'],communities:['Comunidades','Encontre pessoas que compartilham interesses.'],forums:['Fóruns','Perguntas, ideias e conversas.'],events:['Eventos','Descubra o que está acontecendo.'],creators:['ZUNO Creators','Ferramentas para organizar sua criatividade.'],notifications:['Notificações','Acompanhe as novidades.'],studio:['ZUNO Studio','Personalize sua experiência.']};
+function go(page){if(page==='create'){openCreate();return}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+page)?.classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('pageTitle').textContent=titles[page]?.[0]||'ZUNO';document.getElementById('pageSubtitle').textContent=titles[page]?.[1]||'';window.scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.querySelectorAll('[data-feed]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-feed]').forEach(x=>x.classList.toggle('active',x===b));let t=b.dataset.feed; if(t==='Vídeos')go('videos');else if(t==='Stories')toast('Stories: demonstração de conteúdo temporário de 24 horas.');else go('home')}));
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2400)}
+function like(b){b.classList.toggle('liked');b.textContent=b.classList.contains('liked')?'♥':'♡'}
+function save(b){b.textContent=b.textContent==='♧'?'▣':'♧';toast(b.textContent==='▣'?'Salvo na coleção (simulação).':'Removido dos salvos.')}
+function follow(b){b.textContent=b.textContent==='Seguir'?'Seguindo':'Seguir';b.classList.toggle('primary')}
+function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalBack').classList.add('show')}
+function closeModal(){document.getElementById('modalBack').classList.remove('show')}
+function openCreate(type='Momento'){openModal('Criar no ZUNO',`<p class="muted">Esta é uma prévia de criação. Nada será enviado para a internet.</p><div class="field"><label>Formato</label><select id="mType"><option ${type==='Story'?'selected':''}>Story</option><option ${type==='Momento'?'selected':''}>Momento</option><option>Vídeo</option><option>Texto</option><option>Carrossel</option></select></div><div class="field" style="margin-top:12px"><label>Escreva uma legenda</label><textarea id="mCaption" placeholder="O que você quer compartilhar?"></textarea></div><div class="field" style="margin-top:12px"><label>Escolha uma imagem ou vídeo</label><input type="file" accept="image/*,video/*" id="mFile"></div><button class="primary" style="margin-top:17px;width:100%" onclick="modalPublish()">Continuar</button>`)}
+function modalPublish(){let c=document.getElementById('mCaption').value.trim();closeModal();toast(c?'Prévia da publicação criada nesta sessão.':'Rascunho de demonstração criado.')}
+function publish(){let c=document.getElementById('postCaption').value.trim();toast(c?'Publicação de demonstração criada!':'Adicione uma legenda para continuar.')}
+function previewFile(inp){let f=inp.files[0];document.getElementById('filePreview').textContent=f?'Selecionado: '+f.name+' (prévia local)':'Nenhum arquivo selecionado.'}
+function chooseChat(el,name,initials){document.querySelectorAll('.msgitem').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('chatName').textContent=name.toLowerCase()+'.art';document.getElementById('chatSpace').innerHTML='<div class="bubble">Oi! Que bom te encontrar por aqui. ✨</div><div class="bubble mine">Oi! Como estão seus projetos?</div>'}
+function sendMessage(){let i=document.getElementById('chatText'),v=i.value.trim();if(!v)return;let d=document.createElement('div');d.className='bubble mine';d.textContent=v;document.getElementById('chatSpace').appendChild(d);i.value='';document.getElementById('chatSpace').scrollTop=9999}
+
+function toggleVideoSearch(force){const panel=document.getElementById('videoSearchPanel');const show=force===undefined?panel.style.display==='none':force;panel.style.display=show?'block':'none';if(show){document.getElementById('videoSearchInput').focus()}}
+function filterVideoSearch(value){let shown=0;document.querySelectorAll('#shortsFeed .short-video').forEach(card=>{let match=card.dataset.search.includes(value.toLowerCase());card.style.display=match?'block':'none';if(match)shown++});document.getElementById('videoNoResults').style.display=shown?'none':'block'}
+function likeShort(button){button.classList.toggle('liked');button.querySelector('span').textContent=button.classList.contains('liked')?'♥':'♡'}
+
+function filterTiles(v){document.querySelectorAll('#exploreTiles .tile').forEach(t=>t.style.display=t.innerText.toLowerCase().includes(v.toLowerCase())?'flex':'none')}
+function setExploreTab(tab){document.querySelectorAll('[data-explore-tab]').forEach(b=>b.classList.toggle('active',b.dataset.exploreTab===tab));document.getElementById('exploreAll').style.display=tab==='all'?'block':'none';document.getElementById('exploreVideoSearch').style.display=tab==='videos'?'block':'none';document.getElementById('explorePeople').style.display=tab==='people'?'block':'none';document.getElementById('exploreTopics').style.display=tab==='topics'?'block':'none';if(tab==='videos'){document.getElementById('videoSearchInput').focus()}}
+document.querySelectorAll('[data-explore-tab]').forEach(b=>b.addEventListener('click',()=>setExploreTab(b.dataset.exploreTab)));
+function filterExplore(v){filterTiles(v);document.querySelectorAll('#exploreVideoCards .videoTile').forEach(t=>t.style.display=t.dataset.search.includes(v.toLowerCase())?'flex':'none')}
+function filterVideoSearch(v){let shown=0;document.querySelectorAll('#videoSearchResults .videoTile').forEach(t=>{let ok=t.dataset.search.includes(v.toLowerCase());t.style.display=ok?'flex':'none';if(ok)shown++});document.getElementById('videoNoResults').style.display=shown?'none':'block'}
+function openCommunity(){openModal('Criar comunidade',`<div class="field"><label>Nome da comunidade</label><input placeholder="Ex.: Clube de fotografia"></div><div class="field" style="margin-top:12px"><label>Descrição</label><textarea placeholder="Sobre o que é sua comunidade?"></textarea></div><div class="field" style="margin-top:12px"><label>Visibilidade</label><select><option>Pública</option><option>Privada</option></select></div><button class="primary" style="margin-top:16px" onclick="closeModal();toast('Comunidade criada na demonstração.')">Criar comunidade</button>`)}
+function openForum(){openModal('Novo tópico',`<div class="field"><label>Título</label><input placeholder="Qual é o assunto?"></div><div class="field" style="margin-top:12px"><label>Detalhes</label><textarea placeholder="Conte um pouco mais…"></textarea></div><button class="primary" style="margin-top:16px" onclick="closeModal();toast('Tópico criado na demonstração.')">Publicar tópico</button>`)}
+function openEvent(){openModal('Criar evento',`<div class="field"><label>Nome do evento</label><input placeholder="Nome do evento"></div><div class="formgrid" style="margin-top:12px"><div class="field"><label>Data</label><input type="date"></div><div class="field"><label>Horário</label><input type="time"></div></div><div class="field" style="margin-top:12px"><label>Descrição</label><textarea placeholder="Conte como será o evento…"></textarea></div><button class="primary" style="margin-top:16px" onclick="closeModal();toast('Evento criado na demonstração.')">Criar evento</button>`)}
+document.getElementById('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){go('explore');document.getElementById('exploreSearch').value=e.target.value;filterTiles(e.target.value)}});
+
+let splashAudioOn=false;
+function toggleSplashSound(){
+ splashAudioOn=!splashAudioOn;
+ const label=document.querySelector('#splashSound span');
+ if(label) label.textContent=splashAudioOn?'Som ativado':'Som desligado';
+ if(splashAudioOn){
+  try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){const ctx=new Ctx();const now=ctx.currentTime;[523.25,659.25,783.99].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.13);g.gain.exponentialRampToValueAtTime(.035,now+i*.13+.035);g.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.32);o.connect(g);g.connect(ctx.destination);o.start(now+i*.13);o.stop(now+i*.13+.34)});}}catch(e){}
+ }
+}
+window.addEventListener('load',()=>{const s=document.getElementById('zunoSplash');if(s){setTimeout(()=>s.classList.add('hide'),2600);setTimeout(()=>s.remove(),3500)}});
+
+</script>
+</body></html>
