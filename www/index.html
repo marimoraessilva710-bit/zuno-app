@@ -227,4 +227,32 @@ function toggleSplashSound(){
 window.addEventListener('load',()=>{const s=document.getElementById('zunoSplash');if(s){setTimeout(()=>s.classList.add('hide'),2600);setTimeout(()=>s.remove(),3500)}});
 
 </script>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+// Verifica se existe uma sessão ativa
+const { data: { session }, error } = await supabase.auth.getSession();
+
+if (error) {
+  console.error('Erro ao verificar sessão:', error.message);
+}
+
+// Disponibiliza a sessão para integração com a interface
+window.zunoAuth = {
+  getSession: async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    return data.session;
+  },
+
+  signOut: async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    window.location.reload();
+  }
+};
+
+window.dispatchEvent(new Event('zuno-auth-ready'));
+</script>
 </body></html>
