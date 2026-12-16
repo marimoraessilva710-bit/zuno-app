@@ -71,7 +71,49 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 @keyframes markPulse{0%,100%{transform:scale(1);box-shadow:0 0 24px #20b9d855,0 0 85px #20b9d833}50%{transform:scale(1.045);box-shadow:0 0 34px #20b9d988,0 0 110px #20b9d844}}
 @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-20px) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.splash-center,.splash-mark,.splash-word,.splash-line,.splash-orb{animation:none}.splash-word{opacity:1}.splash-line{width:76px}}
+/* ZUNO — Tela de autenticação */
+.app{display:none}
+.app.authenticated{display:block}
 
+.auth-screen{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  background:radial-gradient(ellipse at 50% 20%,#183a62,#080e19 70%);
+}
+.auth-box{
+  width:min(420px,100%);
+  padding:28px;
+  border:1px solid #29435e;
+  border-radius:22px;
+  background:#101a2a;
+  box-shadow:0 18px 55px #0008;
+}
+.auth-logo{text-align:center;margin-bottom:25px}
+.auth-logo strong{font-size:32px;letter-spacing:5px}
+.auth-logo p{color:#91a5bd;margin:5px 0}
+.auth-box input{
+  width:100%;
+  margin:7px 0;
+  padding:13px;
+  border:1px solid #29435e;
+  border-radius:11px;
+  background:#080e19;
+  color:white;
+  outline:none;
+}
+.auth-box button{width:100%;margin-top:12px}
+.auth-switch{
+  border:0;
+  background:transparent;
+  color:#43cce4;
+  padding:12px;
+}
+.auth-message{font-size:13px;color:#9edfed;margin-top:12px}
 </style>
 </head>
 <body>
