@@ -117,7 +117,27 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 </style>
 </head>
 <body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <strong>ZUNO</strong>
+      <p>Your space. Your expression.</p>
+    </div>
 
+    <form id="authForm">
+      <input id="authUsername" type="text" placeholder="Seu nome de usuário" style="display:none">
+      <input id="authEmail" type="email" placeholder="Seu e-mail" required>
+      <input id="authPassword" type="password" placeholder="Sua senha" required>
+      <button class="primary" type="submit" id="authSubmit">Entrar</button>
+    </form>
+
+    <button class="auth-switch" id="authToggle" type="button">
+      Criar uma conta
+    </button>
+
+    <div id="authMessage" class="auth-message"></div>
+  </div>
+</div>
 <!-- ZUNO animated splash screen -->
 <div id="zunoSplash" class="zuno-splash" aria-label="ZUNO">
  <div class="splash-orb splash-orb-a"></div><div class="splash-orb splash-orb-b"></div>
