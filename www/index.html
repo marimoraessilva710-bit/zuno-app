@@ -442,7 +442,7 @@ async function loadPosts() {
 
   const { data: posts, error } = await supabase
     .from('posts')
-    .select('id, username, content, created_at')
+    .select('id, user_id, username, content, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -499,6 +499,69 @@ async function loadPosts() {
     meta.append(username, date);
     header.append(avatar, meta);
 
+    // Menu de opções da publicação
+    if (post.user_id === user.id) {
+      const menuButton = document.createElement('button');
+      menuButton.type = 'button';
+      menuButton.textContent = '⋯';
+      menuButton.title = 'Opções da publicação';
+      menuButton.style.marginLeft = 'auto';
+
+      menuButton.addEventListener('click', async () => {
+        const choice = window.prompt(
+          'Digite 1 para editar ou 2 para excluir a publicação:'
+        );
+
+        if (choice === '1') {
+          const newContent = window.prompt(
+            'Edite sua publicação:',
+            post.content
+          );
+
+          if (newContent === null) return;
+
+          if (!newContent.trim()) {
+            window.toast?.('A publicação não pode ficar vazia.');
+            return;
+          }
+
+          const { error } = await supabase
+            .from('posts')
+            .update({ content: newContent.trim() })
+            .eq('id', post.id)
+            .eq('user_id', user.id);
+
+          if (error) {
+            window.toast?.('Erro ao editar: ' + error.message);
+            return;
+          }
+
+          window.toast?.('Publicação editada!');
+          await loadPosts();
+        }
+
+        if (choice === '2') {
+          if (!window.confirm('Deseja excluir esta publicação?')) return;
+
+          const { error } = await supabase
+            .from('posts')
+            .delete()
+            .eq('id', post.id)
+            .eq('user_id', user.id);
+
+          if (error) {
+            window.toast?.('Erro ao excluir: ' + error.message);
+            return;
+          }
+
+          window.toast?.('Publicação excluída!');
+          await loadPosts();
+        }
+      });
+
+      header.appendChild(menuButton);
+    }
+
     const body = document.createElement('div');
     body.className = 'postbody';
 
@@ -535,6 +598,34 @@ async function loadPosts() {
       const item = document.createElement('p');
       item.style.margin = '8px 0';
       item.textContent = (comment.username || 'usuario') + ': ' + comment.content;
+
+      if (comment.user_id === user.id) {
+        const deleteComment = document.createElement('button');
+        deleteComment.type = 'button';
+        deleteComment.textContent = 'Excluir';
+        deleteComment.style.marginLeft = '8px';
+
+        deleteComment.addEventListener('click', async () => {
+          if (!window.confirm('Excluir este comentário?')) return;
+
+          const { error } = await supabase
+            .from('post_comments')
+            .delete()
+            .eq('id', comment.id)
+            .eq('user_id', user.id);
+
+          if (error) {
+            window.toast?.('Erro ao excluir comentário: ' + error.message);
+            return;
+          }
+
+          window.toast?.('Comentário excluído!');
+          await loadPosts();
+        });
+
+        item.appendChild(deleteComment);
+      }
+
       commentsArea.appendChild(item);
     });
 
@@ -595,6 +686,7 @@ async function loadPosts() {
     feed.appendChild(article);
   });
 }
+
 
 
 async function toggleLike(postId) {
