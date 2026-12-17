@@ -264,7 +264,19 @@ function follow(b){b.textContent=b.textContent==='Seguir'?'Seguindo':'Seguir';b.
 function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalBack').classList.add('show')}
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 function openCreate(type='Momento'){openModal('Criar no ZUNO',`<p class="muted">Esta é uma prévia de criação. Nada será enviado para a internet.</p><div class="field"><label>Formato</label><select id="mType"><option ${type==='Story'?'selected':''}>Story</option><option ${type==='Momento'?'selected':''}>Momento</option><option>Vídeo</option><option>Texto</option><option>Carrossel</option></select></div><div class="field" style="margin-top:12px"><label>Escreva uma legenda</label><textarea id="mCaption" placeholder="O que você quer compartilhar?"></textarea></div><div class="field" style="margin-top:12px"><label>Escolha uma imagem ou vídeo</label><input type="file" accept="image/*,video/*" id="mFile"></div><button class="primary" style="margin-top:17px;width:100%" onclick="modalPublish()">Continuar</button>`)}
-function modalPublish(){let c=document.getElementById('mCaption').value.trim();closeModal();toast(c?'Prévia da publicação criada nesta sessão.':'Rascunho de demonstração criado.')}
+function modalPublish(){
+  const caption = document.getElementById('mCaption');
+  const content = caption.value.trim();
+
+  if (!content) {
+    toast('Escreva uma legenda antes de publicar.');
+    return;
+  }
+
+  document.getElementById('postCaption').value = content;
+  closeModal();
+  window.dispatchEvent(new Event('zuno-publish-request'));
+}
 function publish(){window.dispatchEvent(new Event('zuno-publish-request'))}
 function previewFile(inp){let f=inp.files[0];document.getElementById('filePreview').textContent=f?'Selecionado: '+f.name+' (prévia local)':'Nenhum arquivo selecionado.'}
 function chooseChat(el,name,initials){document.querySelectorAll('.msgitem').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('chatName').textContent=name.toLowerCase()+'.art';document.getElementById('chatSpace').innerHTML='<div class="bubble">Oi! Que bom te encontrar por aqui. ✨</div><div class="bubble mine">Oi! Como estão seus projetos?</div>'}
