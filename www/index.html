@@ -435,6 +435,11 @@ async function loadPosts() {
 
   const { data: { user } } = await supabase.auth.getUser();
 
+  if (!user) {
+    feed.innerHTML = '<div class="empty">Entre para visualizar as publicações.</div>';
+    return;
+  }
+
   const { data: posts, error } = await supabase
     .from('posts')
     .select('id, username, content, created_at')
@@ -451,6 +456,16 @@ async function loadPosts() {
 
   if (likesError) {
     console.error('Erro ao carregar curtidas:', likesError.message);
+    return;
+  }
+
+  const { data: comments, error: commentsError } = await supabase
+    .from('post_comments')
+    .select('id, post_id, user_id, username, content, created_at')
+    .order('created_at', { ascending: true });
+
+  if (commentsError) {
+    console.error('Erro ao carregar comentários:', commentsError.message);
     return;
   }
 
@@ -506,11 +521,81 @@ async function loadPosts() {
     count.textContent = postLikes.length + ' curtidas';
 
     actions.append(likeButton, count);
-    body.append(caption, actions);
+
+    const commentsArea = document.createElement('div');
+    commentsArea.style.marginTop = '14px';
+
+    const commentsTitle = document.createElement('strong');
+    const postComments = comments.filter(comment => comment.post_id === post.id);
+    commentsTitle.textContent = 'Comentários (' + postComments.length + ')';
+
+    commentsArea.appendChild(commentsTitle);
+
+    postComments.forEach(comment => {
+      const item = document.createElement('p');
+      item.style.margin = '8px 0';
+      item.textContent = (comment.username || 'usuario') + ': ' + comment.content;
+      commentsArea.appendChild(item);
+    });
+
+    const commentForm = document.createElement('form');
+    commentForm.style.display = 'flex';
+    commentForm.style.gap = '8px';
+    commentForm.style.marginTop = '10px';
+
+    const commentInput = document.createElement('input');
+    commentInput.type = 'text';
+    commentInput.placeholder = 'Escreva um comentário...';
+    commentInput.maxLength = 500;
+    commentInput.required = true;
+    commentInput.style.flex = '1';
+    commentInput.style.minWidth = '0';
+
+    const commentButton = document.createElement('button');
+    commentButton.type = 'submit';
+    commentButton.textContent = 'Enviar';
+
+    commentForm.append(commentInput, commentButton);
+
+    commentForm.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const content = commentInput.value.trim();
+
+      if (!content) return;
+
+      commentButton.disabled = true;
+
+      const { error } = await supabase
+        .from('post_comments')
+        .insert({
+          post_id: post.id,
+          user_id: user.id,
+          username: user.user_metadata?.username ||
+            user.email?.split('@')[0] ||
+            'usuario',
+          content
+        });
+
+      if (error) {
+        window.toast?.('Erro ao comentar: ' + error.message);
+        console.error(error.message);
+        commentButton.disabled = false;
+        return;
+      }
+
+      window.toast?.('Comentário publicado!');
+      await loadPosts();
+    });
+
+    commentsArea.appendChild(commentForm);
+
+    body.append(caption, actions, commentsArea);
     article.append(header, body);
     feed.appendChild(article);
   });
 }
+
 
 async function toggleLike(postId) {
   const { data: { user }, error: userError } =
