@@ -227,7 +227,70 @@ nav class="nav"><button data-page="notifications"><span class="ico">♧</span>No
 
  <section class="page" id="page-messages"><div class="card messages"><div class="msglist"><div style="width:100%"><h3 style="margin:3px 10px 12px">Mensagens</h3><div class="msgitem active" onclick="chooseChat(this,'Luana','LA')"><div class="avatar small">LA</div><div><b>luana.art</b><small>Adorei sua ideia!</small></div></div><div class="msgitem" onclick="chooseChat(this,'João','JV')"><div class="avatar small">JV</div><div><b>joaov</b><small>Te mandei uma referência</small></div></div><div class="msgitem" onclick="chooseChat(this,'Bia','BI')"><div class="avatar small">BI</div><div><b>bia.in</b><small>Vamos criar algo?</small></div></div></div></div><div class="chat"><div class="chathead"><b id="chatName">luana.art</b><small class="muted" style="display:block">Conversa de demonstração</small></div><div class="chatspace" id="chatSpace"><div class="bubble">Oi! Vi sua publicação sobre arte. ✨</div><div class="bubble mine">Que bom que gostou! Estou testando umas ideias novas.</div><div class="bubble">Adorei sua ideia!</div></div><div class="chatinput"><input id="chatText" placeholder="Escreva uma mensagem…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary" onclick="sendMessage()">Enviar</button></div></div></div><p class="muted">Mensagens fictícias: não são enviadas a outras pessoas.</p></section>
 
- <section class="page" id="page-profile"><div class="profilecover"></div><div class="profileinfo"><div class="avatar big">MM</div><div class="details"><h2>Mar</h2><p>@mar.cria · Criadora</p><span class="muted">Criando, aprendendo e compartilhando um pouco de tudo. ✦</span></div><button class="ghostbtn" onclick="go('studio')">Editar perfil</button></div><div class="stats"><div><strong>12</strong><span>Publicações</span></div><div><strong>248</strong><span>Seguidores</span></div><div><strong>180</strong><span>Seguindo</span></div></div><div class="profiletabs"><button class="active">Publicações</button><button>Vídeos</button><button>Salvos</button><button>Sobre</button></div><div class="gridcards"><div class="tile"><h3>Meus momentos</h3><p>Uma coleção de ideias.</p></div><div class="tile"><h3>Processo criativo</h3><p>Do rascunho ao resultado.</p></div><div class="tile"><h3>Pequenos registros</h3><p>Memórias do cotidiano.</p></div></div></section>
+<section class="page" id="page-profile">
+
+  <div class="profilecover" id="profileBanner"></div>
+
+  <div class="profileinfo">
+    <div class="avatar big" id="profileAvatar">U</div>
+
+    <div class="details">
+      <h2 id="profileDisplayName">Meu perfil</h2>
+      <p id="profileUsername">@usuario</p>
+      <span class="muted" id="profileBio">Conte um pouco sobre você.</span>
+    </div>
+
+    <button class="ghostbtn" onclick="openProfileEditor()">
+      Editar perfil
+    </button>
+  </div>
+
+  <div class="stats">
+    <div>
+      <strong id="profilePostCount">0</strong>
+      <span>Publicações</span>
+    </div>
+    <div>
+      <strong>0</strong>
+      <span>Seguidores</span>
+    </div>
+    <div>
+      <strong>0</strong>
+      <span>Seguindo</span>
+    </div>
+  </div>
+
+  <div id="profileEditor" style="display:none; padding:16px;">
+    <h3>Editar meu perfil</h3>
+
+    <div class="field">
+      <label>Nome de exibição</label>
+      <input id="editDisplayName" maxlength="40" placeholder="Seu nome">
+    </div>
+
+    <div class="field">
+      <label>Nome de usuário</label>
+      <input id="editUsername" maxlength="25" placeholder="Seu @usuario">
+    </div>
+
+    <div class="field">
+      <label>Biografia</label>
+      <textarea id="editBio" maxlength="160" placeholder="Conte um pouco sobre você"></textarea>
+    </div>
+
+    <button class="primary" onclick="saveProfile()">Salvar alterações</button>
+    <button class="ghostbtn" onclick="closeProfileEditor()">Cancelar</button>
+  </div>
+
+  <div class="profiletabs">
+    <button class="active">Publicações</button>
+  </div>
+
+  <div class="gridcards" id="profilePosts">
+    <p class="muted">Suas publicações aparecerão aqui.</p>
+  </div>
+
+</section>
 
  <section class="page" id="page-communities"><div class="sectionhead"><h2>Comunidades</h2><button class="primary" onclick="openCommunity()">＋ Criar comunidade</button></div><div class="gridcards"><div class="tile"><span class="tag">Pública · 128 membros</span><div><h3>Amantes de musicais</h3><p>Um espaço para conversar sobre palco, histórias e canções.</p></div><button class="follow" onclick="toast('Você entrou na comunidade (simulação).')">Conhecer</button></div><div class="tile"><span class="tag">Pública · 86 membros</span><div><h3>Clube da fotografia</h3><p>Compartilhe olhares e aprenda com outras pessoas.</p></div><button class="follow" onclick="toast('Você entrou na comunidade (simulação).')">Conhecer</button></div><div class="tile"><span class="tag">Privada · 54 membros</span><div><h3>Ateliê criativo</h3><p>Ideias, desenhos e projetos em andamento.</p></div><button class="follow" onclick="toast('Solicitação de entrada simulada.')">Solicitar entrada</button></div></div></section>
 
@@ -804,6 +867,159 @@ if (error) {
 
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session) showApp(session);
+});
+
+async function loadProfile() {
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) return;
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('username, display_name, bio')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error.message);
+    window.toast?.('Erro ao carregar perfil.');
+    return;
+  }
+
+  const username =
+    profile?.username ||
+    user.user_metadata?.username ||
+    user.email?.split('@')[0] ||
+    'usuario';
+
+  const displayName =
+    profile?.display_name || username;
+
+  document.getElementById('profileDisplayName').textContent = displayName;
+  document.getElementById('profileUsername').textContent = '@' + username;
+  document.getElementById('profileBio').textContent =
+    profile?.bio || 'Conte um pouco sobre você.';
+
+  document.getElementById('profileAvatar').textContent =
+    displayName.slice(0, 2).toUpperCase();
+
+  document.getElementById('editDisplayName').value = displayName;
+  document.getElementById('editUsername').value = username;
+  document.getElementById('editBio').value = profile?.bio || '';
+
+  const { data: posts, error: postsError } = await supabase
+    .from('posts')
+    .select('id, content, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (postsError) {
+    console.error(postsError.message);
+    return;
+  }
+
+  document.getElementById('profilePostCount').textContent = posts.length;
+
+  const postsArea = document.getElementById('profilePosts');
+  postsArea.innerHTML = '';
+
+  if (posts.length === 0) {
+    postsArea.textContent = 'Você ainda não publicou nada.';
+    return;
+  }
+
+  posts.forEach(post => {
+    const item = document.createElement('div');
+    item.className = 'tile';
+
+    const content = document.createElement('p');
+    content.textContent = post.content;
+
+    const date = document.createElement('small');
+    date.textContent = new Date(post.created_at).toLocaleDateString('pt-BR');
+
+    item.append(content, date);
+    postsArea.appendChild(item);
+  });
+}
+
+function openProfileEditor() {
+  loadProfile();
+  document.getElementById('profileEditor').style.display = 'block';
+}
+
+function closeProfileEditor() {
+  document.getElementById('profileEditor').style.display = 'none';
+}
+
+async function saveProfile() {
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    window.toast?.('Entre na sua conta primeiro.');
+    return;
+  }
+
+  const displayName =
+    document.getElementById('editDisplayName').value.trim();
+
+  const username =
+    document.getElementById('editUsername').value
+      .trim()
+      .replace(/^@/, '')
+      .toLowerCase();
+
+  const bio =
+    document.getElementById('editBio').value.trim();
+
+  if (!displayName || !username) {
+    window.toast?.('Preencha seu nome e usuário.');
+    return;
+  }
+
+  if (!/^[a-z0-9._]{3,25}$/.test(username)) {
+    window.toast?.('O usuário deve ter de 3 a 25 caracteres: letras, números, ponto ou _.');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({
+      user_id: user.id,
+      username,
+      display_name: displayName,
+      bio,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: 'user_id'
+    });
+
+  if (error) {
+    if (error.code === '23505') {
+      window.toast?.('Esse nome de usuário já está sendo usado.');
+    } else {
+      window.toast?.('Erro ao salvar: ' + error.message);
+    }
+    console.error(error);
+    return;
+  }
+
+  window.toast?.('Perfil atualizado!');
+  closeProfileEditor();
+  await loadProfile();
+}
+
+window.openProfileEditor = openProfileEditor;
+window.closeProfileEditor = closeProfileEditor;
+window.saveProfile = saveProfile;
+window.loadProfile = loadProfile;
+
+window.addEventListener('zuno-auth-ready', loadProfile);
+
+document.querySelectorAll('[data-page="profile"]').forEach(button => {
+  button.addEventListener('click', loadProfile);
 });
 
 </script>
