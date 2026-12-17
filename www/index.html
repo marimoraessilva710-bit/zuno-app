@@ -398,6 +398,90 @@ authForm.addEventListener('submit', async (event) => {
     authSubmit.disabled = false;
   }
 });
+async function loadPosts() {
+  const feed = document.getElementById('feedContent');
+
+  const { data, error } = await supabase
+    .from('posts')
+    .select('id, username, content, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Erro ao carregar publicações:', error.message);
+    return;
+  }
+
+  feed.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    feed.innerHTML = '<div class="empty"><b>Seu feed está começando.</b>As publicações dos usuários aparecerão aqui.</div>';
+    return;
+  }
+
+  data.forEach(post => {
+    const article = document.createElement('article');
+    article.className = 'post';
+
+    const body = document.createElement('div');
+    body.className = 'postbody';
+
+    const caption = document.createElement('p');
+    caption.className = 'caption';
+
+    const username = document.createElement('strong');
+    username.textContent = post.username + ' ';
+
+    const content = document.createTextNode(post.content);
+
+    caption.append(username, content);
+    body.appendChild(caption);
+    article.appendChild(body);
+    feed.appendChild(article);
+  });
+}
+
+async function createPost() {
+  const caption = document.getElementById('postCaption');
+  const content = caption.value.trim();
+
+  if (!content) {
+    window.toast?.('Escreva algo antes de publicar.');
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    window.toast?.('Faça login para publicar.');
+    return;
+  }
+
+  const username =
+    user.user_metadata?.username ||
+    user.email?.split('@')[0] ||
+    'usuario';
+
+  const { error } = await supabase.from('posts').insert({
+    user_id: user.id,
+    username,
+    content
+  });
+
+  if (error) {
+    window.toast?.('Erro ao publicar. Tente novamente.');
+    console.error(error.message);
+    return;
+  }
+
+  caption.value = '';
+  window.toast?.('Publicação criada!');
+  await loadPosts();
+}
+
+window.addEventListener('zuno-auth-ready', loadPosts);
+
+window.addEventListener('zuno-publish-request', createPost);
 
 window.zunoAuth = {
   getSession: async () => {
