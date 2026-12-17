@@ -433,7 +433,9 @@ authForm.addEventListener('submit', async (event) => {
 async function loadPosts() {
   const feed = document.getElementById('feedContent');
 
-  const { data, error } = await supabase
+  const { data: { user } } = await supabase.auth.getUser();
+
+  const { data: posts, error } = await supabase
     .from('posts')
     .select('id, username, content, created_at')
     .order('created_at', { ascending: false });
@@ -443,14 +445,23 @@ async function loadPosts() {
     return;
   }
 
+  const { data: likes, error: likesError } = await supabase
+    .from('post_likes')
+    .select('post_id, user_id');
+
+  if (likesError) {
+    console.error('Erro ao carregar curtidas:', likesError.message);
+    return;
+  }
+
   feed.innerHTML = '';
 
-  if (!data || data.length === 0) {
+  if (!posts || posts.length === 0) {
     feed.innerHTML = '<div class="empty"><b>Seu feed está começando.</b> As publicações dos usuários aparecerão aqui.</div>';
     return;
   }
 
-  data.forEach(post => {
+  posts.forEach(post => {
     const article = document.createElement('article');
     article.className = 'post';
 
@@ -459,10 +470,7 @@ async function loadPosts() {
 
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
-    avatar.textContent = (post.username || 'U')
-      .trim()
-      .slice(0, 2)
-      .toUpperCase();
+    avatar.textContent = (post.username || 'U').slice(0, 2).toUpperCase();
 
     const meta = document.createElement('div');
     meta.className = 'meta';
@@ -471,9 +479,7 @@ async function loadPosts() {
     username.textContent = post.username || 'usuario';
 
     const date = document.createElement('small');
-    date.textContent = post.created_at
-      ? new Date(post.created_at).toLocaleString('pt-BR')
-      : '';
+    date.textContent = new Date(post.created_at).toLocaleString('pt-BR');
 
     meta.append(username, date);
     header.append(avatar, meta);
@@ -485,10 +491,73 @@ async function loadPosts() {
     caption.className = 'caption';
     caption.textContent = post.content;
 
-    body.appendChild(caption);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const postLikes = likes.filter(like => like.post_id === post.id);
+    const liked = postLikes.some(like => like.user_id === user.id);
+
+    const likeButton = document.createElement('button');
+    likeButton.textContent = liked ? '♥' : '♡';
+    likeButton.style.color = liked ? '#ff5277' : '';
+    likeButton.addEventListener('click', () => toggleLike(post.id));
+
+    const count = document.createElement('span');
+    count.textContent = postLikes.length + ' curtidas';
+
+    actions.append(likeButton, count);
+    body.append(caption, actions);
     article.append(header, body);
     feed.appendChild(article);
   });
+}
+
+async function toggleLike(postId) {
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    window.toast?.('Faça login para curtir.');
+    return;
+  }
+
+  const { data: existing, error } = await supabase
+    .from('post_likes')
+    .select('id')
+    .eq('post_id', postId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    window.toast?.('Erro ao verificar curtida.');
+    console.error(error.message);
+    return;
+  }
+
+  if (existing) {
+    const { error: deleteError } = await supabase
+      .from('post_likes')
+      .delete()
+      .eq('id', existing.id);
+
+    if (deleteError) {
+      window.toast?.('Não foi possível retirar a curtida.');
+      console.error(deleteError.message);
+      return;
+    }
+  } else {
+    const { error: insertError } = await supabase
+      .from('post_likes')
+      .insert({ post_id: postId, user_id: user.id });
+
+    if (insertError) {
+      window.toast?.('Não foi possível curtir.');
+      console.error(insertError.message);
+      return;
+    }
+  }
+
+  await loadPosts();
 }
 
 async function createPost() {
