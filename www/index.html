@@ -499,12 +499,12 @@ async function createPost() {
     content
   });
 
-  if (error) {
-    window.toast?.('Erro ao publicar. Tente novamente.');
-    console.error(error.message);
-    return;
-  }
-
+if (error) {
+  window.toast?.('Erro: ' + error.message);
+  console.error('Erro ao publicar:', error);
+  return;
+}
+  
   caption.value = '';
   window.toast?.('Publicação criada!');
   await loadPosts();
