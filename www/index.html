@@ -263,7 +263,26 @@ function save(b){b.textContent=b.textContent==='♧'?'▣':'♧';toast(b.textCon
 function follow(b){b.textContent=b.textContent==='Seguir'?'Seguindo':'Seguir';b.classList.toggle('primary')}
 function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalBack').classList.add('show')}
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
-function openCreate(type='Momento'){openModal('Criar no ZUNO',`<p class="muted">Esta é uma prévia de criação. Nada será enviado para a internet.</p><div class="field"><label>Formato</label><select id="mType"><option ${type==='Story'?'selected':''}>Story</option><option ${type==='Momento'?'selected':''}>Momento</option><option>Vídeo</option><option>Texto</option><option>Carrossel</option></select></div><div class="field" style="margin-top:12px"><label>Escreva uma legenda</label><textarea id="mCaption" placeholder="O que você quer compartilhar?"></textarea></div><div class="field" style="margin-top:12px"><label>Escolha uma imagem ou vídeo</label><input type="file" accept="image/*,video/*" id="mFile"></div><button class="primary" style="margin-top:17px;width:100%" onclick="modalPublish()">Continuar</button>`)}
+function openCreate(type='Momento'){
+  openModal('Criar no ZUNO',`
+    <div class="field">
+      <label>Formato</label>
+      <select id="mType">
+        <option ${type==='Story'?'selected':''}>Story</option>
+        <option ${type==='Momento'?'selected':''}>Momento</option>
+        <option>Vídeo</option>
+        <option>Texto</option>
+        <option>Carrossel</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>Escreva uma legenda</label>
+      <textarea id="mCaption" placeholder="O que você quer compartilhar?"></textarea>
+    </div>
+    <p class="muted">Por enquanto, a publicação aceita texto. Fotos e vídeos serão habilitados depois.</p>
+    <button class="primary" style="margin-top:17px;width:100%" onclick="modalPublish()">Publicar</button>
+  `)
+}
 function modalPublish(){
   const caption = document.getElementById('mCaption');
   const content = caption.value.trim();
