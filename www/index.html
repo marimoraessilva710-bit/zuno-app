@@ -429,6 +429,7 @@ authForm.addEventListener('submit', async (event) => {
     authSubmit.disabled = false;
   }
 });
+
 async function loadPosts() {
   const feed = document.getElementById('feedContent');
 
@@ -445,7 +446,7 @@ async function loadPosts() {
   feed.innerHTML = '';
 
   if (!data || data.length === 0) {
-    feed.innerHTML = '<div class="empty"><b>Seu feed está começando.</b>As publicações dos usuários aparecerão aqui.</div>';
+    feed.innerHTML = '<div class="empty"><b>Seu feed está começando.</b> As publicações dos usuários aparecerão aqui.</div>';
     return;
   }
 
@@ -453,20 +454,39 @@ async function loadPosts() {
     const article = document.createElement('article');
     article.className = 'post';
 
+    const header = document.createElement('div');
+    header.className = 'posthead';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = (post.username || 'U')
+      .trim()
+      .slice(0, 2)
+      .toUpperCase();
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const username = document.createElement('strong');
+    username.textContent = post.username || 'usuario';
+
+    const date = document.createElement('small');
+    date.textContent = post.created_at
+      ? new Date(post.created_at).toLocaleString('pt-BR')
+      : '';
+
+    meta.append(username, date);
+    header.append(avatar, meta);
+
     const body = document.createElement('div');
     body.className = 'postbody';
 
     const caption = document.createElement('p');
     caption.className = 'caption';
+    caption.textContent = post.content;
 
-    const username = document.createElement('strong');
-    username.textContent = post.username + ' ';
-
-    const content = document.createTextNode(post.content);
-
-    caption.append(username, content);
     body.appendChild(caption);
-    article.appendChild(body);
+    article.append(header, body);
     feed.appendChild(article);
   });
 }
